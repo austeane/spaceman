@@ -196,6 +196,9 @@ define_labs! {
         FocusBorder => focus_border ("focus_border"),
         /// Subtle dark wash over inactive displays when multiple displays are connected (#886).
         DimInactiveDisplays => dim_inactive_displays ("dim_inactive_displays"),
+        /// An app that takes focus on a hidden workspace while the keyboard and mouse are idle
+        /// does not switch the display; focus returns to the window you were using.
+        HoldUnpromptedFocus => hold_unprompted_focus ("hold_unprompted_focus"),
     ],
     retired: [
         portrait_edge_rows,

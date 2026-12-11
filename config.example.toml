@@ -173,3 +173,4 @@ monitor = "main"
 # swipe_scrub = false
 # focus_border = false
 # dim_inactive_displays = false
+# hold_unprompted_focus = false

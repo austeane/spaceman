@@ -193,6 +193,7 @@ pub(crate) fn config_help(executable: &str) -> String {
         "  labs.swipe_scrub            true | false  Interactive finger-tracked swipe picker in the HUD",
         "  labs.focus_border           true | false  Highlight ring around the focused window",
         "  labs.dim_inactive_displays  true | false  Subtle dark wash over inactive displays",
+        "  labs.hold_unprompted_focus  true | false  An app taking focus while you are idle does not switch workspace",
         "",
         "Notes:",
         "  - Respects SPACEMAN_CONFIG and SPACEMAN_APPLICATION_SUPPORT.",

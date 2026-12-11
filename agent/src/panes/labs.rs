@@ -19,6 +19,10 @@ fn dim_inactive_copy(_: Modifiers) -> String {
     "Dims displays you aren't typing on".to_owned()
 }
 
+fn hold_unprompted_focus_copy(_: Modifiers) -> String {
+    "Stays on your workspace when an app takes focus on its own".to_owned()
+}
+
 fn focus_follows_mouse_copy(_: Modifiers) -> String {
     "Focuses the tile under the pointer without clicking".to_owned()
 }
@@ -71,6 +75,11 @@ const GROUPS: [(&str, &str, &[Lab]); 4] = [
                 LabFeature::FocusFollowsMouse,
                 "Focus follows mouse",
                 focus_follows_mouse_copy,
+            ),
+            (
+                LabFeature::HoldUnpromptedFocus,
+                "Hold unprompted focus",
+                hold_unprompted_focus_copy,
             ),
         ],
     ),

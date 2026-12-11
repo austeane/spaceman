@@ -17,6 +17,7 @@ mod hover;
 mod recent;
 mod requests;
 mod target;
+mod unprompted;
 
 pub(super) use chosen::EmptyChoice;
 
@@ -30,6 +31,12 @@ pub(super) const FOCUS_SETTLE: Duration = Duration::from_millis(250);
 /// another of its windows on a different workspace without any user input.
 /// Activation can lag well past [FOCUS_SETTLE] (#737).
 pub(super) const SIBLING_HANDOFF: Duration = Duration::from_millis(1500);
+
+/// How long the keyboard and mouse must have been idle before an app that takes
+/// focus on a hidden workspace counts as unprompted (`[labs] hold_unprompted_focus`).
+/// A click or key press that asked for the window is at most a slow switch old;
+/// an agent or background job that activates an app has no input behind it.
+pub(super) const UNPROMPTED_FOCUS_IDLE: Duration = Duration::from_secs(4);
 
 /// How long after a failed focus follow a macOS Space change may still explain it.
 pub(super) const FAILED_FOLLOW_RETRY_WINDOW: Duration = Duration::from_secs(3);

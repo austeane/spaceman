@@ -128,6 +128,22 @@ impl<B: WorkspaceBackend> WorkspaceRuntime<B> {
         {
             suppressed = true;
         }
+        if !suppressed
+            && offscreen_unmanaged_focus.is_none()
+            && let Some(workspace) = focus_workspace
+            && !visible
+                .iter()
+                .any(|resolved| resolved.workspace == workspace)
+            && self.hold_unprompted_focus(
+                focused.as_ref(),
+                frontmost.as_ref(),
+                workspace,
+                &visible,
+                &outputs,
+            )
+        {
+            suppressed = true;
+        }
         if !suppressed {
             self.clear_suppressed_focus();
             // Only an accepted report reorders the Desk Switcher's history.
