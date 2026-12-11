@@ -18,6 +18,8 @@ mod recent;
 mod requests;
 mod target;
 mod unprompted;
+#[cfg(test)]
+pub(super) use unprompted::launched_by_input;
 
 pub(super) use chosen::EmptyChoice;
 

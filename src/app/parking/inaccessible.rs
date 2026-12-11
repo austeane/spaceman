@@ -57,8 +57,8 @@ impl<B: WorkspaceBackend> WorkspaceRuntime<B> {
         self.inaccessible_checked
             .retain(|checked, _| inaccessible.contains_key(checked));
         let last_checked = self.inaccessible_checked.insert(window.clone(), now);
-        let unchecked_gap = last_checked
-            .is_some_and(|at| now.saturating_duration_since(at) > INACCESSIBLE_GRACE);
+        let unchecked_gap =
+            last_checked.is_some_and(|at| now.saturating_duration_since(at) > INACCESSIBLE_GRACE);
         if unchecked_gap || self.backend.displays_asleep() || self.backend.screen_locked() {
             // Asleep or locked, Accessibility misses windows that are still
             // there; a background wake must not run out the grace (#739), nor

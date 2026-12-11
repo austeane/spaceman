@@ -151,3 +151,19 @@ fn with_no_window_to_return_to_idle_focus_is_followed() {
 
     assert_eq!(status.active, vec![target, WorkspaceId::SIX]);
 }
+
+#[test]
+fn an_app_launched_right_after_input_is_not_held() {
+    use crate::app::focus::launched_by_input;
+    let now = 1_000_000;
+    // Clicked 4.7s ago, the app started 0.6s later: the user launched it.
+    assert!(launched_by_input(now - 4_100, now, 4.7));
+    // Idle five minutes, the app started a second ago: nobody asked for it.
+    assert!(!launched_by_input(now - 1_000, now, 300.0));
+    // Running long before the last input: not a launch.
+    assert!(!launched_by_input(now - 60_000, now, 5.0));
+    // Launched after input but took too long to count as starting up.
+    assert!(!launched_by_input(now - 31_000, now, 35.0));
+    // A launch time ahead of the clock is ignored.
+    assert!(!launched_by_input(now + 1, now, 5.0));
+}

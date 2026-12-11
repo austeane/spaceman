@@ -4,6 +4,26 @@
 use super::super::*;
 use super::UNPROMPTED_FOCUS_IDLE;
 
+/// How long after an input an app launch still counts as the user's doing.
+const LAUNCH_AFTER_INPUT: f64 = 10.0;
+/// How long a launched app may take to show and focus its first window.
+const LAUNCH_SETTLE: f64 = 30.0;
+
+fn epoch_millis() -> u64 {
+    crate::config::now().as_millis() as u64
+}
+
+/// Whether an app launched at `launched_at` (epoch milliseconds) started
+/// within [`LAUNCH_AFTER_INPUT`] after the last input, `idle` seconds before
+/// `now`, and is still within [`LAUNCH_SETTLE`] of starting.
+pub(in crate::app) fn launched_by_input(launched_at: u64, now: u64, idle: f64) -> bool {
+    let Some(age) = now.checked_sub(launched_at) else {
+        return false;
+    };
+    let age = age as f64 / 1000.0;
+    age <= LAUNCH_SETTLE && age <= idle && idle - age <= LAUNCH_AFTER_INPUT
+}
+
 impl<B: WorkspaceBackend> WorkspaceRuntime<B> {
     /// Focus follow answers focus the user moved. When no key, click or
     /// modifier came in for [`UNPROMPTED_FOCUS_IDLE`], the app took focus on
@@ -30,6 +50,12 @@ impl<B: WorkspaceBackend> WorkspaceRuntime<B> {
             .min(input.mouse_down)
             .min(input.modifiers_changed);
         if input.command_held || idle < UNPROMPTED_FOCUS_IDLE.as_secs_f64() {
+            return false;
+        }
+        // An app the user just launched takes its first focus seconds after
+        // the click or keystroke that launched it; that focus is theirs.
+        let launching = focused.map(|window| &window.app).or(frontmost);
+        if launching.is_some_and(|app| launched_by_input(app.launched_at, epoch_millis(), idle)) {
             return false;
         }
         let Some((target, workspace)) = self.unprompted_return_target(focused, visible) else {
