@@ -288,6 +288,7 @@ impl Key {
             Self::Lab(LabFeature::SwipeScrub) => "labs.swipe_scrub",
             Self::Lab(LabFeature::FocusBorder) => "labs.focus_border",
             Self::Lab(LabFeature::DimInactiveDisplays) => "labs.dim_inactive_displays",
+            Self::Lab(LabFeature::HoldUnpromptedFocus) => "labs.hold_unprompted_focus",
         }
     }
 

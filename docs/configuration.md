@@ -303,6 +303,7 @@ command_tab = false         # cross-workspace ⌘Tab Desk Switcher with crash wa
 swipe_scrub = false         # finger-tracked Workspace HUD swipe picker
 focus_border = false        # highlight ring around the focused window
 dim_inactive_displays = false # subtle dark wash over inactive displays
+hold_unprompted_focus = false # an app taking focus while you are idle does not switch workspace
 ```
 
 - `scratchpad`: enables `Option+\` / `Option+Shift+\` and `spaceman ctl scratchpad` live (see
@@ -325,6 +326,12 @@ dim_inactive_displays = false # subtle dark wash over inactive displays
   returns immediately on pause, quit, or crash (see [Controls › ⌘Tab Switcher](controls.md#tab-switcher-lab)).
 - `focus_border`: draws a subtle click-through highlight ring around the focused window.
 - `dim_inactive_displays`: dims inactive displays when multiple displays are connected.
+- `hold_unprompted_focus`: when an app takes focus on a hidden workspace and there has been no key
+  press, click or modifier change for 4 seconds (an agent opening a browser window, a permission
+  sheet, a background job calling `open`), the display stays on your workspace and focus returns to
+  the window you were using. The app's window stays on its own workspace. Focus you asked for
+  (a click, `⌘Tab`, a notification click, a shortcut) is followed as before, and so is an app that
+  takes focus when your workspace has no window to return to.
 - `swipe_scrub`: turns horizontal trackpad workspace swipes into a finger-tracked Workspace HUD
   picker that previews across workspaces and commits one switch on release (see
   [Controls](controls.md)).

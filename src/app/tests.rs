@@ -64,6 +64,7 @@ mod switcher;
 mod switching;
 mod tear_regressions;
 mod three_display;
+mod unprompted_focus;
 mod utility_floats;
 mod window_overlay;
 mod workspace_order;
