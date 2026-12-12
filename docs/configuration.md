@@ -327,7 +327,7 @@ hold_unprompted_focus = false # an app taking focus while you are idle does not 
 - `focus_border`: draws a subtle click-through highlight ring around the focused window.
 - `dim_inactive_displays`: dims inactive displays when multiple displays are connected.
 - `hold_unprompted_focus`: when an app takes focus on a hidden workspace and there has been no key
-  press, click or modifier change for 4 seconds (an agent opening a browser window, a permission
+  press, click or modifier change for 10 seconds (an agent opening a browser window, a permission
   sheet, a background job calling `open`), the display stays on your workspace and focus returns to
   the window you were using. The app's window stays on its own workspace. Focus you asked for
   (a click, `⌘Tab`, a notification click, a shortcut) is followed as before, and so is an app that
