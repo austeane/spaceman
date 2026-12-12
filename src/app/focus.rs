@@ -38,7 +38,7 @@ pub(super) const SIBLING_HANDOFF: Duration = Duration::from_millis(1500);
 /// focus on a hidden workspace counts as unprompted (`[labs] hold_unprompted_focus`).
 /// A click or key press that asked for the window is at most a slow switch old;
 /// an agent or background job that activates an app has no input behind it.
-pub(super) const UNPROMPTED_FOCUS_IDLE: Duration = Duration::from_secs(4);
+pub(super) const UNPROMPTED_FOCUS_IDLE: Duration = Duration::from_secs(10);
 
 /// How long after a failed focus follow a macOS Space change may still explain it.
 pub(super) const FAILED_FOLLOW_RETRY_WINDOW: Duration = Duration::from_secs(3);
