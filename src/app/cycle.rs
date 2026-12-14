@@ -371,6 +371,7 @@ impl<B: WorkspaceBackend> WorkspaceRuntime<B> {
             self.workspaces.remember_focus(workspace, focused);
         }
         self.record_window_memory(server_frames, &observation);
+        self.note_shown_focus_observed(&observation);
         self.prune_float_frames();
         self.settle_pending_launches(&affinity_policy.launch_candidates);
         // Creation can wake the worker before CG orders the window on screen.

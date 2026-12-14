@@ -5,7 +5,7 @@
 //! focus *effectively* is, so commands, focus follow, history and diagnostics
 //! never disagree about which window a lagging report stands for.
 
-use std::collections::HashSet;
+use std::collections::{HashSet, VecDeque};
 use std::time::{Duration, Instant};
 
 use crate::workspace::WorkspaceId;
@@ -57,6 +57,9 @@ struct Handoff {
 /// Focus left behind by a workspace switch, a move or a rollback. Focus follow
 /// ignores it until Accessibility reports a different focus, so a hidden window
 /// that keeps (or has not yet lost) focus cannot pull its workspace back.
+/// How many observed shown focuses to remember for the closed-window guard.
+const SHOWN_FOCUS_OBSERVED_CAP: usize = 16;
+
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub(super) struct DepartureGuard {
     pub(super) window: Option<PhysicalWindowId>,
@@ -122,6 +125,11 @@ pub(super) struct FocusTracker {
     /// Whether `shown_focus` is currently live (false while retained across a
     /// `focused = None` cycle for the set-aside sibling-focus guard).
     shown_focus_live: bool,
+    /// Recent shown focuses an observation has listed as windows. A transient
+    /// popup (a browser's profile or extension bubble, a menu) takes focus
+    /// without ever being listed, and closing one is the user choosing
+    /// something in it, not macOS handing focus on.
+    shown_focus_observed: VecDeque<PhysicalWindowId>,
     /// When focus (or an explicit workspace choice / consumed desktop click) was last
     /// established, so passive empty-desktop click detection only reacts to newer clicks.
     last_focus_at: Option<Instant>,
@@ -590,6 +598,22 @@ impl FocusTracker {
     pub(super) fn note_shown_focus(&mut self, window: PhysicalWindowId, workspace: WorkspaceId) {
         self.shown_focus = Some((window, workspace));
         self.shown_focus_live = true;
+    }
+
+    /// Records that an observation listed `window`, a shown focus, as a window.
+    pub(super) fn note_shown_focus_observed(&mut self, window: &PhysicalWindowId) {
+        if self.shown_focus_observed.contains(window) {
+            return;
+        }
+        if self.shown_focus_observed.len() == SHOWN_FOCUS_OBSERVED_CAP {
+            self.shown_focus_observed.pop_front();
+        }
+        self.shown_focus_observed.push_back(window.clone());
+    }
+
+    /// Whether an observation ever listed the shown focus `window` as a window.
+    pub(super) fn shown_focus_was_observed(&self, window: &PhysicalWindowId) -> bool {
+        self.shown_focus_observed.contains(window)
     }
 
     pub(super) fn clear_live_shown_focus(&mut self) {

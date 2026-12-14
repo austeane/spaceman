@@ -169,6 +169,68 @@ fn closing_ignored_aux_window_does_not_switch_to_parked_main_windows_workspace()
     closing_aux_window_stays_on_its_workspace("ignore", false);
 }
 
+/// A transient popup no observation lists (Chrome's profile bubble) holds
+/// focus on workspace 1. The user picks an entry in it: the popup closes and
+/// the app focuses its window parked on workspace 2. That focus is the user's
+/// choice, so the display follows it.
+#[test]
+fn closing_an_unobserved_popup_follows_the_focus_it_chose() {
+    let popup = app_win(1, 10);
+    let here = app_win(1, 12);
+    let main = app_win(1, 11);
+    let ws1 = WorkspaceId::ONE;
+    let ws2 = WorkspaceId::new(2).unwrap();
+    // The popup never appears among the app's observed windows.
+    let observe = |focused: Option<&crate::PhysicalWindowId>, here_frame: crate::Rect| {
+        crate::NativeObservation {
+            cycle: 0,
+            mouse_down: false,
+            applications: vec![app_obs(
+                "com.example.AppA",
+                &here.app,
+                focused,
+                &[(&here, here_frame, "Here")],
+            )],
+        }
+    };
+    let backend = FakeBackend {
+        frames: [
+            (here.clone(), frame(50)),
+            (main.clone(), main_parked_frame(frame(50))),
+        ]
+        .into(),
+        focused: Some(here.clone()),
+        frontmost: Some(here.app.clone()),
+        observation: Some(observe(Some(&here), frame(50))),
+        ..FakeBackend::default()
+    };
+    let mut rt = runtime_with_parked(backend, [(main.clone(), frame(50))]);
+    bind(&mut rt, ws1, &here);
+    bind(&mut rt, ws2, &main);
+    let cancelled = AtomicBool::new(false);
+    retile(&mut rt, &cancelled);
+
+    // The popup opens over workspace 1 and takes focus.
+    rt.backend.server_frames.insert(popup.clone(), frame(60));
+    rt.backend.focused = Some(popup.clone());
+    for _ in 0..2 {
+        let here_frame = rt.backend.frames[&here];
+        rt.backend.observation = Some(observe(Some(&popup), here_frame));
+        retile(&mut rt, &cancelled);
+    }
+    assert!(rt.is_visible(ws1, &outputs()));
+
+    // The user picks an entry: the popup is gone and the parked window is key.
+    rt.backend.server_frames.remove(&popup);
+    rt.backend.focused = Some(main.clone());
+    let here_frame = rt.backend.frames[&here];
+    rt.backend.observation = Some(observe(Some(&main), here_frame));
+    retile(&mut rt, &cancelled);
+
+    assert!(rt.is_visible(ws2, &outputs()));
+    assert!(!rt.is_visible(ws1, &outputs()));
+}
+
 /// A pinned float owned by workspace 1 is shown and focused on workspace 2;
 /// closing or setting it aside while macOS hands focus to a parked sibling on
 /// workspace 1 must keep the display on workspace 2 instead of overriding the

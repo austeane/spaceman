@@ -191,6 +191,12 @@ impl<B: WorkspaceBackend> WorkspaceRuntime<B> {
         if !closed && !self.backend.confirms_set_aside(&previous) {
             return false;
         }
+        // A popup no observation ever listed (a browser's profile bubble, a
+        // menu) closes because the user chose something in it: the focus that
+        // follows is theirs, so the display follows it.
+        if closed && !self.focus.shown_focus_was_observed(&previous) {
+            return false;
+        }
         // A closed window comes back from no unhide, so only a set-aside one
         // marks its app for the unhide grace.
         if !closed {
@@ -373,6 +379,23 @@ impl<B: WorkspaceBackend> WorkspaceRuntime<B> {
             .is_some_and(|(prev, _)| prev != window)
         {
             self.focus.forget_shown_focus();
+        }
+    }
+
+    /// Marks the shown focus as a real window once an observation lists it.
+    pub(in crate::app) fn note_shown_focus_observed(
+        &mut self,
+        observation: &crate::NativeObservation,
+    ) {
+        let Some((shown, _)) = self.focus.shown_focus().cloned() else {
+            return;
+        };
+        let listed = observation.applications.iter().any(|app| {
+            matches!(app, crate::AppObservation::Complete { windows, .. }
+                if windows.iter().any(|window| window.id == shown))
+        });
+        if listed {
+            self.focus.note_shown_focus_observed(&shown);
         }
     }
 
